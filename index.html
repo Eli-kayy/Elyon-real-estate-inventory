@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elyon Real Estate | Internal Property Portal</title>
+  <meta name="description" content="Centralized property inventory, document portal, and role-based sales system for Elyon Real Estate." />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- JSZip library for packaging Property Packs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">E</div>
+        <div>
+          <strong>ELYON</strong>
+          <span>REAL ESTATE</span>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-item active" data-view="inventory">▦ <span>Property Inventory</span></button>
+        <button class="nav-item" data-view="favorites">☆ <span>Saved Shortlist</span></button>
+        <button class="nav-item admin-only" data-view="admin">＋ <span>Add Property</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="role-selector-box">
+          <label for="roleSelect">Current Session Role:</label>
+          <select id="roleSelect">
+            <option value="CEO">CEO / Super Admin</option>
+            <option value="Head of Sales">Head of Sales</option>
+            <option value="Sales Consultant" selected>Sales Consultant</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Viewer">Viewer</option>
+          </select>
+        </div>
+        <div class="consultant-card">
+          <div class="avatar" id="userAvatar">SC</div>
+          <div>
+            <strong id="userName">Sales Consultant</strong>
+            <small id="userRoleBadge">Internal Portal</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="portalEyebrow">INTERNAL SALES PORTAL</p>
+          <h1 id="portalTitle">Property Inventory</h1>
+          <p class="muted">Search properties, inspect site plans, stream media, and export tailored client packages.</p>
+        </div>
+        <button class="primary admin-only" id="addTopBtn">＋ Add Property</button>
+      </header>
+
+      <section class="stats">
+        <div class="stat"><span>Total Listings</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>Available</span><strong id="statAvailable">0</strong></div>
+        <div class="stat"><span>Locations</span><strong id="statLocations">0</strong></div>
+        <div class="stat"><span>Saved</span><strong id="statSaved">0</strong></div>
+      </section>
+
+      <section class="toolbar">
+        <div class="search">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="e.g. East Legon 4 bedroom under $900k or Cantonments furnished pool..." />
+        </div>
+        <select id="locationFilter"><option value="">All locations</option></select>
+        <select id="typeFilter">
+          <option value="">All property types</option>
+          <option>House</option>
+          <option>Apartment</option>
+          <option>Townhouse</option>
+          <option>Land</option>
+          <option>Commercial</option>
+        </select>
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option>Available</option>
+          <option>Reserved</option>
+          <option>Sold</option>
+        </select>
+        <select id="sortFilter">
+          <option value="newest">Newest First</option>
+          <option value="priceLow">Price: Low to High</option>
+          <option value="priceHigh">Price: High to Low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </section>
+
+      <section id="inventoryView">
+        <div class="section-head">
+          <div><h2>Listings</h2><span id="resultCount" class="muted"></span></div>
+          <button class="ghost" id="clearFilters">Clear filters</button>
+        </div>
+        <div id="propertyGrid" class="property-grid"></div>
+        <div id="emptyState" class="empty hidden">
+          <div class="empty-icon">⌕</div>
+          <h3>No matching properties</h3>
+          <p>Try refining your search terms or clearing current active filters.</p>
+        </div>
+      </section>
+
+      <section id="favoritesView" class="hidden">
+        <div class="section-head">
+          <div><h2>Saved Shortlist</h2><span class="muted">Curated list for active presentations.</span></div>
+        </div>
+        <div id="favoritesGrid" class="property-grid"></div>
+      </section>
+
+      <section id="adminView" class="hidden">
+        <div class="section-head">
+          <div><h2>Add / Manage Property</h2><span class="muted">Store central records and manage document repositories.</span></div>
+        </div>
+        <form id="propertyForm" class="form-card">
+          <div class="form-grid">
+            <label>Property Name *<input required name="name" placeholder="e.g. East Legon Executive Villa"></label>
+            <label>Location *<input required name="location" placeholder="e.g. East Legon"></label>
+            <label>Property Type<select name="type"><option>House</option><option>Apartment</option><option>Townhouse</option><option>Land</option><option>Commercial</option></select></label>
+            <label>Status<select name="status"><option>Available</option><option>Reserved</option><option>Sold</option></select></label>
+            <label>Price (USD) *<input required name="price" type="number" min="0" placeholder="850000"></label>
+            <label>Bedrooms<input name="bedrooms" type="number" min="0" placeholder="5"></label>
+            <label>Bathrooms<input name="bathrooms" type="number" min="0" placeholder="6"></label>
+            <label>Developer<input name="developer" placeholder="e.g. Partner Developer"></label>
+          </div>
+
+          <div class="form-grid internal-fields-box">
+            <label>Developer Commission (%)<input name="commissionPct" type="number" step="0.1" placeholder="5"></label>
+            <label>Negotiation Floor (USD)<input name="negotiationFloor" type="number" placeholder="780000"></label>
+            <label class="grid-span-2">Internal Notes<input name="internalNotes" placeholder="Confidential seller notes or internal terms..."></label>
+          </div>
+
+          <label>Keywords / Tags<input name="tags" placeholder="executive, luxury, pool, east legon, furnished"></label>
+          <label>Description<textarea name="description" rows="3" placeholder="Public sales copy and highlights..."></textarea></label>
+          
+          <div class="upload-grid">
+            <label class="upload-box">Cover Image<input type="file" name="cover" accept="image/*"></label>
+            <label class="upload-box">Property Video<input type="file" name="video" accept="video/*"></label>
+            <label class="upload-box">Site Plan<input type="file" name="siteplan" accept=".pdf,image/*"></label>
+            <label class="upload-box">Floor Plans<input type="file" name="floorplan" accept=".pdf,image/*"></label>
+            <label class="upload-box">Brochure<input type="file" name="brochure" accept=".pdf,image/*"></label>
+            <label class="upload-box">Payment Plan<input type="file" name="paymentplan" accept=".pdf,image/*"></label>
+            <label class="upload-box grid-span-2">Additional Documents<input type="file" name="docs" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" multiple></label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="ghost" id="cancelAdd">Cancel</button>
+            <button class="primary" type="submit">Save Property Record</button>
+          </div>
+          <p class="form-note">Central Document Repository: All uploaded assets are versioned and stored centrally for uniform access across consultants.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail & Management Modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <article class="property-modal">
+      <button class="modal-close" id="modalClose">×</button>
+      <div id="modalContent"></div>
+    </article>
+  </div>
+
+  <!-- Toast / Broadcast Notification Overlay -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
